@@ -1206,6 +1206,16 @@ function codexErrorHttpStatus(errorInfo: CodexErrorInfo | null | undefined): num
     : null;
 }
 
+// A corrupted Responses reasoning item poisons the native Codex thread. Reusing it
+// causes every later turn to fail while the provider hydrates that same item.
+function isCodexEncryptedContentFailure(message: string | undefined): boolean {
+  return (
+    message !== undefined &&
+    /encrypted content for item .* could not be verified/i.test(message) &&
+    /could not be decrypted or parsed/i.test(message)
+  );
+}
+
 function codexUsageLimitError(
   code: string | null,
   errorInfo: CodexErrorInfo | null | undefined,
@@ -6486,7 +6496,9 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                       retry: input.providerRetry.retry,
                       retryStartedAt: input.providerRetry.startedAt,
                     }),
-                threadDisposition: "reusable",
+                threadDisposition: isCodexEncryptedContentFailure(failure.message)
+                  ? "broken"
+                  : "reusable",
               };
             }
             return {
@@ -6567,7 +6579,8 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           const rootProviderThread =
             nativeThreadId == null ? undefined : rootProviderThreads.get(nativeThreadId);
           if (nativeThreadId != null && rootProviderThread !== undefined) {
-            rootProviderThreads.set(nativeThreadId, { ...rootProviderThread, status: "idle" });
+            const status = event.threadDisposition === "broken" ? "error" : "idle";
+            rootProviderThreads.set(nativeThreadId, { ...rootProviderThread, status });
           }
           // Notification handlers block response routing, so the read and terminal get a fiber.
           if (awaitsReset) {

@@ -137,7 +137,13 @@
       "gpt-6.1-sol",
       "gpt-6-luna",
       "gpt-daybreak-blue-latest",
-      "gpt-daybreak-red-latest"
+      "gpt-daybreak-red-latest",
+      "grok",
+      "glm",
+      "deepseek",
+      "gemini-neon",
+      "gemini-hydrogen",
+      "gemini-argon"
     ],
     "claudeAgent": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
     "antigravity": [
@@ -153,6 +159,12 @@
     "codex": {
       "profiles": {},
       "models": [
+        { "slug": "grok", "name": "Grok", "status": "current" },
+        { "slug": "glm", "name": "GLM", "status": "current" },
+        { "slug": "deepseek", "name": "DeepSeek", "status": "current" },
+        { "slug": "gemini-neon", "name": "Gemini 4 Neon", "status": "current" },
+        { "slug": "gemini-hydrogen", "name": "Gemini 4 Hydrogen", "status": "current" },
+        { "slug": "gemini-argon", "name": "Gemini 4 Argon", "status": "current" },
         {
           "slug": "gpt-6.1-sol",
           "name": "GPT-6.1 Sol",
