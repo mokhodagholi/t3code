@@ -4948,7 +4948,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         if (providerTurnId === null) return;
         assert.deepEqual(milestone.turnItem.retry, {
           attempt,
-          maxAttempts: 5,
+          maxAttempts: null,
           retryDelayMs: Math.min(2_000 * 2 ** (attempt - 1), 30_000),
         });
         assert.isEmpty(harness.terminalEvents());
@@ -5421,7 +5421,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         entries: [
           ...codexReplayPreamble({ nativeThreadId, nativeTurnId, prompt: "Continue." }),
           retryNotice(1),
-          // A later notice in the same retry window must not push the deadline back.
+          // A later notice resets the retry deadline.
           { ...retryNotice(2), afterMs: 5 * 60 * 1000 },
           {
             type: "expect_outbound",
@@ -5469,7 +5469,10 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       yield* Deferred.await(retryShown);
       yield* TestClock.adjust("9 minutes");
       assert.isEmpty(harness.terminalEvents());
+      assert.isEmpty(harness.terminalEvents());
       yield* TestClock.adjust("1 minute");
+      assert.isEmpty(harness.terminalEvents());
+      yield* TestClock.adjust("9 minutes");
       yield* harness.firstTerminal;
       yield* Deferred.await(interruptSent);
       const terminal = harness.terminalEvents()[0];
